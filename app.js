@@ -91,6 +91,7 @@ function loadData(date){
   if(typeof data.cashSale !== 'number') data.cashSale = 0;
   if(typeof data.openingCash !== 'number') data.openingCash = 0;
   openingCashInput.value = data.openingCash || '';
+  document.getElementById('countedCash').value = typeof data.countedCash === 'number' ? data.countedCash : '';
   renderAll();
 }
 function save(){ safeSet(STORAGE_PREFIX + currentDate, data); }
@@ -128,8 +129,22 @@ function updateClosing(){
   const color = val >= 0 ? 'var(--text-success)' : 'var(--text-danger)';
   closingCashEl.style.color = color;
   closingCard.querySelector('span').style.color = color;
+  updateCount();
 }
 
+const countedInput = document.getElementById('countedCash');
+function updateCount(){
+  const out = document.getElementById('countResult');
+  if(typeof data.countedCash !== 'number'){ out.textContent = ''; return; }
+  const diff = Math.round(data.countedCash - computeClosing());
+  out.textContent = diff === 0 ? '✅ হিসাব মিলে গেছে' : diff < 0 ? '❌ ' + fmt(-diff) + ' কম আছে' : '⚠️ ' + fmt(diff) + ' বেশি আছে';
+  out.style.color = diff === 0 ? 'var(--text-success)' : 'var(--text-danger)';
+}
+countedInput.addEventListener('input', () => {
+  const v = countedInput.value;
+  if(v === '') delete data.countedCash; else data.countedCash = Number(v);
+  save(); updateCount();
+});
 function knownNames(key){
   const groups = [['cashPurchase','creditPurchase','creditPayment'],['creditSale','customerPayment']];
   const keys = groups.find(g => g.includes(key)) || [key];
@@ -239,6 +254,19 @@ function getAllLedgers(){
   return out;
 }
 
+const PHONE_KEY = 'kamal-phones';
+function getPhones(){ return safeGet(PHONE_KEY) || {}; }
+function askPhone(name){
+  const phones = getPhones();
+  const input = prompt(name + ' এর WhatsApp নম্বর (01XXXXXXXXX)', phones[name] ? phones[name].slice(2) : '');
+  if(input === null) return null;
+  let n = input.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, '');
+  if(n.startsWith('01')) n = '88' + n;
+  if(!/^8801\d{9}$/.test(n)){ alert('১১ সংখ্যার সঠিক মোবাইল নম্বর দিন।'); return null; }
+  phones[name] = n; safeSet(PHONE_KEY, phones);
+  return n;
+}
+
 function loadBalances(){
   const all = getAllLedgers();
   const companyBalance = {};
@@ -263,7 +291,8 @@ function loadBalances(){
       html += rows.map(([name, amt]) => `
         <div class="row balRow" data-name="${esc(name)}" style="cursor:pointer;">
           <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;">${esc(name)}</span>
-          <span style="font-size:13px; font-weight:500;">${fmt(amt)}</span>
+          <span style="font-size:13px; font-weight:500; margin-left:auto;">${fmt(amt)}</span>
+          ${hue === 'orange' && amt > 0 ? `<button class="waBtn" data-name="${esc(name)}" data-amt="${amt}">WhatsApp</button><button class="phoneBtn" data-name="${esc(name)}" aria-label="নম্বর বদলান">📞</button>` : ''}
         </div>`).join('');
     }
     html += `<p class="muted" style="margin:8px 0 0;">${note}</p></div>`;
@@ -273,6 +302,15 @@ function loadBalances(){
     renderGroup('কোম্পানিকে বাকি', 'violet', 'ti-building-store', companyBalance, 'দোকান থেকে যে কোম্পানিকে যা টাকা দিতে হবে') +
     renderGroup('কাস্টমারের কাছে পাওনা', 'orange', 'ti-users', customerBalance, 'যেসব কাস্টমারের কাছ থেকে দোকানের টাকা পাওয়ার কথা');
 
+  balanceContent.querySelectorAll('.waBtn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const name = b.dataset.name;
+    const phone = getPhones()[name] || askPhone(name);
+    if(!phone) return;
+    const msg = `আসসালামু আলাইকুম ${name}, কামাল ফার্মেসীতে আপনার বাকি ${fmt(Number(b.dataset.amt))}। সুবিধামতো পরিশোধ করলে উপকৃত হব। ধন্যবাদ।`;
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  }));
+  balanceContent.querySelectorAll('.phoneBtn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); askPhone(b.dataset.name); }));
   balanceContent.querySelectorAll('.balRow').forEach(row => {
     row.addEventListener('click', () => showHistory(row.getAttribute('data-name'), all));
   });
@@ -306,9 +344,16 @@ function showHistory(name, allLedgers){
 }
 
 nameSearch.addEventListener('input', () => {
-  const q = nameSearch.value.trim();
+  const q = clean(nameSearch.value).normalize('NFC').toLowerCase();
   if(!q){ historyResult.innerHTML = ''; return; }
-  showHistory(q);
+  const names = new Set();
+  getAllLedgers().forEach(({d}) => SECTIONS.forEach(s => (d[s.key] || []).forEach(e => names.add(e.name))));
+  const found = [...names].filter(n => n.normalize('NFC').toLowerCase().includes(q));
+  if(found.length === 1){ showHistory(found[0]); return; }
+  historyResult.innerHTML = found.length
+    ? '<div class="chips">' + found.map(n => `<button data-name="${esc(n)}">${esc(n)}</button>`).join('') + '</div>'
+    : '<p class="muted">এই নামে কিছু পাওয়া যায়নি।</p>';
+  historyResult.querySelectorAll('button').forEach(b => b.addEventListener('click', () => showHistory(b.dataset.name)));
 });
 
 function loadMonthly(){
@@ -366,6 +411,9 @@ loadData(currentDate);
 document.getElementById('backupBtn').addEventListener('click', () => {
   const all = {};
   allKeys().forEach(k => all[k] = safeGet(k));
+  all[PHONE_KEY] = getPhones();
+  safeSet('kamal-last-backup', Date.now());
+  document.getElementById('backupAlert').style.display = 'none';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(all)], {type:'application/json'}));
   a.download = 'kamal-backup-' + today() + '.json';
@@ -383,9 +431,17 @@ document.getElementById('restoreInput').addEventListener('change', async e => {
         SECTIONS.forEach(s => d[s.key] = (Array.isArray(d[s.key]) ? d[s.key] : []).map(x => ({name:String(x.name), amount:Number(x.amount) || 0})));
         safeSet(k, d);
       });
+      if(all[PHONE_KEY]) safeSet(PHONE_KEY, Object.assign(getPhones(), all[PHONE_KEY]));
       loadData(currentDate); alert('ফিরিয়ে আনা হয়েছে।');
     }
   } catch(err){ alert('এই ফাইলটি সঠিক ব্যাকআপ নয়।'); }
   e.target.value = '';
 });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+(function backupReminder(){
+  let since = safeGet('kamal-last-backup');
+  if(!since){ since = Date.now(); safeSet('kamal-last-backup', since); }
+  if(allKeys().length && Date.now() - since > 7*24*60*60*1000) document.getElementById('backupAlert').style.display = 'block';
+})();
+document.getElementById('alertBackupBtn').addEventListener('click', () => document.getElementById('backupBtn').click());
