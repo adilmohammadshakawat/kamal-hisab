@@ -23,6 +23,7 @@
 </div>
 
 <div id="dailyView">
+  <div id="backupAlert" class="card" style="display:none;">⚠️ ৭ দিনের বেশি ব্যাকআপ নেওয়া হয়নি।<button id="alertBackupBtn">এখনই ব্যাকআপ নিন</button></div>
   <div id="closingCard" class="card">
     <span>এখন ক্যাশে থাকার কথা</span>
     <span id="closingCash">৳০</span>
@@ -38,12 +39,17 @@
   </div>
 
   <div id="sections"></div>
+  <div class="card countCard">
+    <label for="countedCash">🧮 রাতে হাতে গোনা টাকা</label>
+    <input type="number" inputmode="decimal" id="countedCash" placeholder="গুনে লিখুন" />
+    <p id="countResult" aria-live="polite"></p>
+  </div>
 
   
 </div>
 
 <div id="balanceView" style="display:none;">
-  <input type="text" id="nameSearch" placeholder="কোম্পানি/কাস্টমারের নাম দিয়ে হিস্ট্রি খুঁজো" style="margin-bottom:1rem;" />
+  <input type="text" id="nameSearch" placeholder="কোম্পানি/কাস্টমারের নামের অংশ লিখে খুঁজুন" style="margin-bottom:1rem;" />
   <div id="historyResult"></div>
   <div id="balanceContent"></div>
 </div>
