@@ -1,0 +1,112 @@
+:root{
+  --surface-0:#edf5f1; --surface-1:#ffffff; --surface-2:#ffffff;
+  --text-primary:#1a1a18; --text-secondary:#5f5e5a; --text-muted:#8a8983;
+  --border:#e3e1d9; --border-strong:#cfcdc2;
+  --bg-success:#eaf3de; --text-success:#27500a;
+  --bg-danger:#fcebeb; --text-danger:#791f1f;
+  --fill-accent:#0f5c4a; --on-accent:#ffffff; --text-accent:#0c447c;
+  --bg-tint-blue:rgba(55,138,221,.14); --text-tint-blue:#0c447c;
+  --bg-tint-violet:rgba(127,119,221,.16); --text-tint-violet:#3c3489;
+  --bg-tint-magenta:rgba(212,83,126,.14); --text-tint-magenta:#72243e;
+  --bg-tint-orange:rgba(240,153,123,.18); --text-tint-orange:#712b13;
+  --bg-tint-green:rgba(151,196,89,.2); --text-tint-green:#27500a;
+  --bg-tint-aqua:rgba(93,202,165,.18); --text-tint-aqua:#085041;
+  --bg-tint-red:rgba(226,75,74,.14); --text-tint-red:#791f1f;
+  --bg-tint-yellow:rgba(239,159,39,.18); --text-tint-yellow:#633806;
+  --radius:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-0:#111110; --surface-1:#1c1c1a; --surface-2:#1c1c1a;
+    --text-primary:#f1efe8; --text-secondary:#b4b2a9; --text-muted:#888780;
+    --border:#333330; --border-strong:#444441;
+    --bg-success:#173404; --text-success:#c0dd97;
+    --bg-danger:#501313; --text-danger:#f7c1c1;
+    --fill-accent:#0f5c4a; --on-accent:#ffffff; --text-accent:#85b7eb;
+    --bg-tint-blue:rgba(55,138,221,.22); --text-tint-blue:#85b7eb;
+    --bg-tint-violet:rgba(127,119,221,.24); --text-tint-violet:#afa9ec;
+    --bg-tint-magenta:rgba(212,83,126,.22); --text-tint-magenta:#ed93b1;
+    --bg-tint-orange:rgba(240,153,123,.24); --text-tint-orange:#f0997b;
+    --bg-tint-green:rgba(151,196,89,.24); --text-tint-green:#c0dd97;
+    --bg-tint-aqua:rgba(93,202,165,.24); --text-tint-aqua:#5dcaa5;
+    --bg-tint-red:rgba(226,75,74,.22); --text-tint-red:#f09595;
+    --bg-tint-yellow:rgba(239,159,39,.24); --text-tint-yellow:#fac775;
+  }
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; font-family:'Hind Siliguri','Segoe UI',sans-serif;
+  background:var(--surface-0); color:var(--text-primary);
+  padding-bottom:2.5rem;
+}
+.wrap{max-width:480px; margin:0 auto; padding:1rem 1rem 0;}
+header{padding:1.25rem 1rem; text-align:center;}
+header h1{font-size:18px; font-weight:600; margin:0;}
+header p{font-size:12px; color:var(--text-secondary); margin:4px 0 0;}
+input,button,select{
+  font-family:inherit; font-size:14px; border-radius:var(--radius);
+  border:0.5px solid var(--border); background:var(--surface-2); color:var(--text-primary);
+  height:36px; padding:0 10px;
+}
+input:focus,button:focus,select:focus{outline:none; box-shadow:0 0 0 1px var(--fill-accent);}
+button{cursor:pointer; background:var(--surface-1);}
+button:active{transform:scale(0.98);}
+input[type=number],input[type=text],input[type=date],input[type=month]{width:100%;}
+.tabs{display:flex; gap:6px; margin-bottom:1.25rem;}
+.tabs button{flex:1; padding:8px 4px; font-size:13px; font-weight:500;}
+.tab-active{background:var(--fill-accent)!important; color:var(--on-accent)!important; border-color:var(--fill-accent)!important;}
+.card{background:var(--surface-2); border:0.5px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:0.75rem;}
+.badge{width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.row{display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:0.5px solid var(--border);}
+.row:last-child{border-bottom:none;}
+.muted{font-size:12px; color:var(--text-muted);}
+.pill{font-size:13px; font-weight:500; padding:3px 10px; border-radius:999px; flex-shrink:0;}
+.metric{border-radius:var(--radius); padding:0.75rem;}
+.metric p:first-child{font-size:12px; margin:0 0 4px;}
+.metric p:last-child{font-size:15px; font-weight:500; margin:0;}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+.err{font-size:12px; color:var(--text-danger); display:none; margin-top:6px;}
+footer{text-align:center; padding:1.5rem 1rem 0.5rem;}
+footer p{font-size:11px; color:var(--text-muted); margin:0;}
+
+.ti{font-style:normal;}
+.ti-building-store::before{content:"🏪";}
+.ti-cash::before{content:"💵";}
+.ti-file-invoice::before{content:"🧾";}
+.ti-receipt-refund::before{content:"↩️";}
+.ti-notebook::before{content:"📒";}
+.ti-hand-click::before{content:"🤝";}
+.ti-arrow-down-circle::before{content:"📥";}
+.ti-arrow-up-circle::before{content:"📤";}
+.ti-shopping-cart::before{content:"🛒";}
+.ti-cash-banknote::before{content:"💵";}
+.ti-trash::before{content:"🗑️";}
+.ti-plus::before{content:"➕";}
+.ti-users::before{content:"👥";}
+.ti-history::before{content:"🕘";}
+
+/* নতুন ডিজাইন */
+:root{--radius:12px;}
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom));}
+header{background:#0f5c4a;color:#fff;border-radius:0 0 28px 28px;margin:-1rem -1rem 12px;padding:1.4rem 1rem;}
+header h1{font-size:23px;} header p{color:#cfe9df;font-size:13px;}
+input,button,select{height:48px;font-size:16px;}
+#closingCard{position:sticky;top:8px;z-index:5;text-align:center;border:0;border-radius:20px;padding:14px;box-shadow:0 8px 20px rgba(15,92,74,.22);}
+#closingCard span{display:block;font-size:14px;font-weight:500;}
+#closingCash{font-size:38px!important;font-weight:600!important;line-height:1.25;}
+.card{border-radius:18px;}
+.section{padding:0;overflow:hidden;border-left-width:6px!important;}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;cursor:pointer;min-height:68px;}
+.head p{font-size:15px!important;}
+.head .pill::after{content:" ▾";}
+.open .head .pill::after{content:" ▴";}
+.body{display:none;padding:0 14px 14px;} .open .body{display:block;}
+.badge{width:40px;height:40px;}
+.addRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.addRow .nameIn,.addRow .amtIn{flex:1 1 40%!important;width:auto;min-width:0;}
+.addRowBtn{flex:1 1 100%!important;background:#0f5c4a;color:#fff;border:0;font-weight:600;}
+.row{padding:8px 0;} .editRowBtn,.delRowBtn{min-width:40px;min-height:40px;}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--surface-1);border-top:1px solid var(--border);}
+.tabs button{height:58px;border:0;font-size:13px;line-height:1.3;}
+.tabs b{display:block;font-size:20px;font-weight:400;}
+footer{text-align:center;font-size:13px;} footer input{height:auto;max-width:100%;}
